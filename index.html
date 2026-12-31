@@ -162,18 +162,22 @@
   .book-frame {
     position: relative;
     width: 100%;
-    min-height: 640px;
+    min-height: 660px;
     border-radius: 14px;
     box-shadow: var(--shadow-book);
-    background: var(--paper);
+    background: var(--bg-deep);
     overflow: hidden;
     border: 1px solid rgba(212, 175, 55, 0.35);
+    display: flex;
+    flex-direction: column;
   }
 
   .pages-container {
     position: relative;
     width: 100%;
-    min-height: 640px;
+    min-height: 660px;
+    flex: 1;
+    display: flex;
     transform-style: preserve-3d;
   }
 
@@ -203,6 +207,8 @@
     pointer-events: auto;
     transform: rotateY(0deg) scale(1);
     z-index: 2;
+    width: 100%;
+    min-height: 660px;
   }
 
   .page.exit-left {
@@ -226,7 +232,70 @@
     text-align: center;
     justify-content: center;
     align-items: center;
-    padding: 40px 42px;
+    padding: 36px 42px 54px;
+    min-height: 660px;
+  }
+
+  /* Illustration Figure */
+  .illus-figure {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .illus-figure img {
+    width: 100%;
+    max-height: 185px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    filter: contrast(1.06) saturate(1.12);
+    display: block;
+    background: rgba(15, 41, 34, 0.25);
+  }
+
+  .page.cover .illus-figure img,
+  .page.cover-back .illus-figure img {
+    max-width: 440px;
+    max-height: 140px;
+  }
+
+  .illus-caption {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .page.cover .illus-caption,
+  .page.cover-back .illus-caption {
+    color: rgba(255, 232, 163, 0.85);
+  }
+
+  /* Inspiring Quote Bars */
+  .quote-banner {
+    width: 100%;
+    max-width: 740px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: linear-gradient(135deg, rgba(15, 41, 34, 0.92), rgba(24, 58, 48, 0.88));
+    color: #ffe8a3;
+    font-family: var(--font-serif);
+    font-size: calc(15.5px * var(--scale));
+    font-style: italic;
+    text-align: center;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+
+  .tool-btn.illus-btn, .tool-label.illus-btn {
+    background: #0f2922;
+    border-color: #d4af37;
+    color: #ffe8a3;
   }
 
   .cover-badge {
@@ -809,6 +878,8 @@
     <div class="toolbar-group">
       <label class="tool-label" for="portraitPicker">Đổi ảnh chân dung</label>
       <input type="file" id="portraitPicker" class="hidden-input" accept="image/*" />
+      <label class="tool-label illus-btn" for="illusPicker">🖼️ Chọn / Đổi ảnh minh họa</label>
+      <input type="file" id="illusPicker" class="hidden-input" accept="image/*" />
       <button type="button" class="tool-btn active" id="btnFontSm">A</button>
       <button type="button" class="tool-btn" id="btnFontLg">A+</button>
       <button type="button" class="tool-btn" id="btnFontXl">A++</button>
@@ -830,6 +901,9 @@
     <button type="button" class="chapter-pill" data-goto="13">Lời kết 2027 (14)</button>
   </nav>
 
+  <!-- Top Inspiring Quote Bar -->
+  <div class="quote-banner" id="quoteTop">“Một năm khép lại không phải để tiếc nuối, mà để ta biết ơn từng bước chân đã đưa mình trở về với chính mình.”</div>
+
   <!-- 3D Flipbook Stage -->
   <main class="book-stage" id="stage">
     <div class="book-frame">
@@ -848,6 +922,10 @@
             “Đi qua một năm nhiều biến động, điều quý giá nhất còn ở lại không phải là ta đã đi nhanh đến đâu, mà là ta còn giữ được bao nhiêu sự bình an trong từng hơi thở. Xin gửi tặng bạn – và chính tôi – một khoảng lặng để soi lại mình, thương mình hơn và bước vào năm 2027 với đôi vai nhẹ tênh.”
           </blockquote>
           <p class="cover-meta">Người biên soạn: Quang Hồng</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-bia.png" alt="Minh họa Bìa sách Thân Tâm Trí" data-illus-img />
+            <figcaption class="illus-caption">Khoảng lặng bình yên bên tách trà cuối năm</figcaption>
+          </figure>
           <div class="page-footer"><span>Trang 1 / 14</span><span>Đánh Thức Chính Mình · 2026 → 2027</span></div>
         </section>
 
@@ -876,6 +954,10 @@
           <span class="chapter-tag">Phần I · Thân</span>
           <h2 class="page-title">Nhịp Sinh Học &amp; Sự Tử Tế Với Cơ Thể</h2>
           <p class="lead-text">Cơ thể không đòi hỏi ta phải hoàn hảo; nó chỉ mong được lắng nghe trước khi lên tiếng bằng những cơn đau.</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-than.png" alt="Minh họa Phần I Thân" data-illus-img />
+            <figcaption class="illus-caption">Ánh nắng sớm mai và nhịp bước khoan thai nuôi dưỡng cơ thể</figcaption>
+          </figure>
           <div class="card-grid">
             <div class="info-card">
               <h3>Ánh sáng sớm mai (10–30 phút)</h3>
@@ -902,6 +984,10 @@
           <span class="chapter-tag">Phần I · Thân</span>
           <h2 class="page-title">Nghệ Thuật Đi Vào Giấc Ngủ Sâu</h2>
           <p class="lead-text">Giấc ngủ không phải là sự lãng phí thời gian, mà là món quà phục hồi dịu êm nhất ta trao cho chính mình.</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-than.png" alt="Minh họa Giấc ngủ sâu" data-illus-img />
+            <figcaption class="illus-caption">Hơi ấm dịu dàng đưa cơ thể vào giấc ngủ sâu</figcaption>
+          </figure>
           <div class="card-grid">
             <div class="info-card">
               <h3>Ngâm chân nước ấm ≤40°C</h3>
@@ -952,6 +1038,10 @@
           <span class="chapter-tag">Phần II · Tâm</span>
           <h2 class="page-title">Hơi Thở Tỉnh Thức &amp; Khoảng Lặng An Yên</h2>
           <p class="lead-text">Khi tâm trí xao động, ta không cần phải chiến đấu với suy nghĩ — chỉ cần quay về làm bạn với một hơi thở chậm.</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-tam.png" alt="Minh họa Phần II Tâm" data-illus-img />
+            <figcaption class="illus-caption">Đóa sen tĩnh lặng nở giữa mặt hồ tâm thức</figcaption>
+          </figure>
           <div class="quote-box">
             <strong>Kỹ thuật Cyclic Sighing (Thở dài sinh lý):</strong> Hít vào bằng mũi đến khi gần đầy phổi, hít thêm một hơi ngắn nữa để mở căng phế nang, rồi thở ra thật chậm và dài bằng miệng. Chỉ 3–5 lần như vậy đã giúp hệ thần kinh phó giao cảm dịu lại rõ rệt.
           </div>
@@ -1013,6 +1103,10 @@
           <span class="chapter-tag">Phần III · Trí</span>
           <h2 class="page-title">10 Cuốn Sách Soi Sáng Hành Trình 2026</h2>
           <p class="lead-text">Mỗi cuốn sách là một ngọn đèn nhỏ, giúp ta nhìn rõ hơn những góc khuất của tâm mình và điềm tĩnh hơn trước cuộc đời.</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-tri.png" alt="Minh họa Phần III Trí" data-illus-img />
+            <figcaption class="illus-caption">Trang sách mở dưới ánh đèn vàng soi sáng trí tuệ</figcaption>
+          </figure>
           <div class="books-grid">
             <div class="book-chip"><strong>1. Hiểu Về Trái Tim</strong><span>Minh Niệm</span></div>
             <div class="book-chip"><strong>2. Phép Lạ Của Sự Tỉnh Thức</strong><span>Thiền sư Thích Nhất Hạnh</span></div>
@@ -1033,6 +1127,10 @@
           <span class="chapter-tag">Phần III · Trí</span>
           <h2 class="page-title">Quản Trị Sự Chú Ý Trong Kỷ Nguyên Ồn Ào</h2>
           <p class="lead-text">Sự chú ý của bạn đặt ở đâu, cuộc đời bạn sẽ nở hoa ở đó. Bảo vệ sự chú ý chính là bảo vệ sự bình yên.</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-tri.png" alt="Minh họa Quản trị sự chú ý" data-illus-img />
+            <figcaption class="illus-caption">Gạn đục khơi trong sự chú ý giữa thế gian vội vã</figcaption>
+          </figure>
           <div class="card-grid">
             <div class="info-card">
               <h3>Hoàng hôn kỹ thuật số (60 phút)</h3>
@@ -1129,6 +1227,10 @@
             “Chúc bạn bước qua năm 2027 với một cơ thể khỏe khoắn biết lắng nghe, một trái tim ấm áp biết bao dung, và một tâm trí sáng trong giữa muôn vàn đổi thay. Chỉ cần bên trong còn bình yên, đi đâu cũng là nhà.”
           </blockquote>
           <p class="cover-meta">Người biên soạn: Quang Hồng</p>
+          <figure class="illus-figure">
+            <img src="./minh-hoa-bia.png" alt="Minh họa Lời kết 2027" data-illus-img />
+            <figcaption class="illus-caption">Bình minh năm mới 2027 — Tâm An · Vạn Sự An</figcaption>
+          </figure>
           <button type="button" class="nav-btn" id="btnRestart">Lật lại từ trang bìa</button>
           <div class="page-footer"><span>Trang 14 / 14</span><span>Đánh Thức Chính Mình · 2026 → 2027</span></div>
         </section>
@@ -1136,6 +1238,9 @@
       </div>
     </div>
   </main>
+
+  <!-- Bottom Inspiring Quote Bar -->
+  <div class="quote-banner" id="quoteBottom">“Đi chậm lại một chút, để thấy lòng mình vẫn còn rất nhiều thương yêu.”</div>
 
   <!-- Bottom Navigation -->
   <div class="nav-bar">
@@ -1192,6 +1297,46 @@
   const progressText = document.getElementById('progressText');
   const progressFill = document.getElementById('progressFill');
   const toastEl = document.getElementById('toast');
+  const quoteTop = document.getElementById('quoteTop');
+  const quoteBottom = document.getElementById('quoteBottom');
+
+  const sectionQuotes = {
+    cover: {
+      top: '“Một năm khép lại không phải để tiếc nuối, mà để ta biết ơn từng bước chân đã đưa mình trở về với chính mình.”',
+      bottom: '“Đi chậm lại một chút, để thấy lòng mình vẫn còn rất nhiều thương yêu.”'
+    },
+    than: {
+      top: '“Thân khỏe không chỉ là không bệnh, mà là khi ta biết lắng nghe và nâng niu cơ thể mình mỗi ngày.”',
+      bottom: '“Một giấc ngủ sâu, một bước đi khoan thai — đó là cách ta trả ơn cho ngôi nhà vật lý của mình.”'
+    },
+    tam: {
+      top: '“Tâm bình thì thế giới bình. Mọi cơn bão ngoài kia rồi cũng lặng khi bên trong ta có một khoảng trời yên.”',
+      bottom: '“Thở vào biết mình đang sống, thở ra mỉm cười với những điều đã qua.”'
+    },
+    tri: {
+      top: '“Trí sáng không nằm ở việc biết thật nhiều, mà ở chỗ biết rõ điều gì đáng giữ và điều gì nên buông.”',
+      bottom: '“Gạn đục khơi trong sự chú ý, ta sẽ thấy cuộc đời vốn dĩ rất nhẹ nhàng.”'
+    },
+    reflect: {
+      top: '“Soi lại mình không phải để phán xét, mà để ôm ấp phiên bản đã cố gắng suốt một năm dài.”',
+      bottom: '“Mỗi dòng viết xuống là một hạt giống bình an gieo cho năm mới 2027.”'
+    },
+    closing: {
+      top: '“Tâm An · Vạn Sự An — Chỉ cần bên trong còn bình yên, đi đâu cũng là nhà.”',
+      bottom: '“Chúc bạn bước vào năm 2027 với đôi vai nhẹ tênh và trái tim luôn ấm áp.”'
+    }
+  };
+
+  function updateQuotes(idx) {
+    let key = 'cover';
+    if (idx >= 2 && idx <= 4) key = 'than';
+    else if (idx >= 5 && idx <= 7) key = 'tam';
+    else if (idx >= 8 && idx <= 10) key = 'tri';
+    else if (idx >= 11 && idx <= 12) key = 'reflect';
+    else if (idx === 13) key = 'closing';
+    quoteTop.textContent = sectionQuotes[key].top;
+    quoteBottom.textContent = sectionQuotes[key].bottom;
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -1254,6 +1399,7 @@
     progressText.textContent = `Trang ${current + 1} / ${total}`;
     progressFill.style.width = `${(((current + 1) / total) * 100).toFixed(2)}%`;
     updatePills(current);
+    updateQuotes(current);
     if (!silent) playSoftChime(goingForward ? 528 : 432);
   }
 
@@ -1322,6 +1468,23 @@
       });
       const st = safeLoad(); st.portraitDataUrl = url; safeSave(st);
       showToast('Đã cập nhật ảnh chân dung!');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('illusPicker').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const activeIllus = pages[current].querySelector('[data-illus-img]');
+    if (!activeIllus) {
+      showToast('Trang này không có khung ảnh minh họa. Hãy chuyển đến Trang 1, 3, 4, 6, 9, 10 hoặc 14.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      activeIllus.src = ev.target.result;
+      showToast('Đã cập nhật ảnh minh họa cho trang hiện tại!');
     };
     reader.readAsDataURL(file);
   });
