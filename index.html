@@ -1311,7 +1311,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button type="button" class="tts-fab" id="btnReadPage" aria-label="Đọc trang này">🔊 Đọc trang này</button>
+<button type="button" class="tts-fab" id="btnReadPage" aria-label="Đọc trang">🔊 Đọc trang</button>
 
 <script>
 (function() {
@@ -1735,8 +1735,20 @@
       window.speechSynthesis.cancel();
     }
     isReading = false;
-    btnReadPage.textContent = '🔊 Đọc trang này';
+    btnReadPage.textContent = '🔊 Đọc trang';
     btnReadPage.classList.remove('speaking');
+  }
+
+  function pickVietnameseVoice() {
+    if (!cachedVoices.length) loadVoices();
+    const viVoices = cachedVoices.filter(v => v.lang && (v.lang === 'vi-VN' || v.lang.toLowerCase().startsWith('vi')));
+    if (!viVoices.length) return null;
+    const preferredNames = ['Google Tiếng Việt', 'HoaiMy', 'NamMinh', 'Linh'];
+    for (const name of preferredNames) {
+      const match = viVoices.find(v => v.name && v.name.toLowerCase().includes(name.toLowerCase()));
+      if (match) return match;
+    }
+    return viVoices.find(v => v.lang === 'vi-VN') || viVoices[0];
   }
 
   function getPageReadableText(pageEl) {
@@ -1749,15 +1761,15 @@
   }
 
   function splitIntoChunks(text, maxLen) {
-    const sentences = text.split(/(?<=[.!?。])\s+/);
+    const parts = text.split(/(?<=[.,!?\n。])\s+/);
     const chunks = [];
     let buf = '';
-    for (const s of sentences) {
-      if ((buf + ' ' + s).trim().length > maxLen && buf) {
+    for (const p of parts) {
+      if ((buf + ' ' + p).trim().length > maxLen && buf) {
         chunks.push(buf.trim());
-        buf = s;
+        buf = p;
       } else {
-        buf = (buf + ' ' + s).trim();
+        buf = (buf + ' ' + p).trim();
       }
     }
     if (buf) chunks.push(buf.trim());
@@ -1774,9 +1786,8 @@
     utter.lang = 'vi-VN';
     utter.rate = 0.95;
 
-    if (!cachedVoices.length) loadVoices();
-    const viVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
-    if (viVoice) utter.voice = viVoice;
+    const selectedVoice = pickVietnameseVoice();
+    if (selectedVoice) utter.voice = selectedVoice;
 
     utter.onend = () => {
       if (isReading) speakNextChunk();
@@ -1792,6 +1803,11 @@
     }
     if (isReading) {
       stopReading();
+      return;
+    }
+    if (!cachedVoices.length) loadVoices();
+    if (cachedVoices.length > 0 && !pickVietnameseVoice()) {
+      showToast('Thiết bị chưa có giọng tiếng Việt. Hãy bật gói giọng vi-VN hoặc mở bằng Chrome.');
       return;
     }
     const text = getPageReadableText(pages[current]);
