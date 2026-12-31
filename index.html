@@ -833,6 +833,45 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Floating Read-Aloud Button */
+  .tts-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 150;
+    appearance: none;
+    border: 1.5px solid #fde68a;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #1f1404;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(217, 119, 6, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tts-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(217, 119, 6, 0.6);
+  }
+
+  .tts-fab.speaking {
+    background: linear-gradient(135deg, #fbbf24, #ea580c);
+    color: #fff;
+    animation: ttsPulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes ttsPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65), 0 8px 24px rgba(217, 119, 6, 0.45); }
+    50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0), 0 8px 24px rgba(217, 119, 6, 0.6); }
+  }
+
   @media (max-width: 768px) {
     .book-frame, .pages-container { min-height: 580px; }
     .page { padding: 24px 18px 48px 24px; }
@@ -846,7 +885,7 @@
 
   @media print {
     body { background: #fff !important; color: #000 !important; }
-    .toolbar, .chapter-nav, .nav-bar, .music-bar, .toast { display: none !important; }
+    .toolbar, .chapter-nav, .nav-bar, .music-bar, .toast, .tts-fab { display: none !important; }
     .book-frame { box-shadow: none !important; border: none !important; min-height: auto !important; overflow: visible !important; background: #fff !important; }
     .pages-container { min-height: auto !important; }
     .page {
@@ -1272,6 +1311,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" class="tts-fab" id="btnReadPage" aria-label="Đọc trang này">🔊 Đọc trang này</button>
 
 <script>
 (function() {
@@ -1384,6 +1424,7 @@
   function goTo(targetIdx, silent) {
     const idx = Math.max(0, Math.min(total - 1, targetIdx));
     if (idx === current) return;
+    stopReading();
     const goingForward = idx > current;
     const prevPage = pages[current];
     const nextPage = pages[idx];
@@ -1671,6 +1712,55 @@
   });
 
   btnPrev.disabled = true;
+
+  // Read-Aloud (Web Speech API)
+  const btnReadPage = document.getElementById('btnReadPage');
+  let isReading = false;
+
+  function stopReading() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    isReading = false;
+    btnReadPage.textContent = '🔊 Đọc trang này';
+    btnReadPage.classList.remove('speaking');
+  }
+
+  function getPageReadableText(pageEl) {
+    const clone = pageEl.cloneNode(true);
+    clone.querySelectorAll('.page-footer, button, input, textarea, select').forEach(el => el.remove());
+    return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  btnReadPage.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) {
+      showToast('Trình duyệt của bạn chưa hỗ trợ đọc giọng nói.');
+      return;
+    }
+    if (isReading) {
+      stopReading();
+      return;
+    }
+    const text = getPageReadableText(pages[current]);
+    if (!text) return;
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'vi-VN';
+    utter.rate = 0.95;
+
+    const voices = window.speechSynthesis.getVoices();
+    const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+    if (viVoice) utter.voice = viVoice;
+
+    utter.onend = stopReading;
+    utter.onerror = stopReading;
+
+    isReading = true;
+    btnReadPage.textContent = '⏹ Dừng đọc';
+    btnReadPage.classList.add('speaking');
+    window.speechSynthesis.speak(utter);
+  });
 })();
 </script>
 </body>
