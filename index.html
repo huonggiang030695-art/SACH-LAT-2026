@@ -1716,8 +1716,21 @@
   // Read-Aloud (Web Speech API)
   const btnReadPage = document.getElementById('btnReadPage');
   let isReading = false;
+  let cachedVoices = [];
+  let speechQueue = [];
+
+  function loadVoices() {
+    if ('speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+  }
+  loadVoices();
+  if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
 
   function stopReading() {
+    speechQueue = [];
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -1729,7 +1742,47 @@
   function getPageReadableText(pageEl) {
     const clone = pageEl.cloneNode(true);
     clone.querySelectorAll('.page-footer, button, input, textarea, select').forEach(el => el.remove());
-    return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+    clone.querySelectorAll('h1, h2, h3, p, blockquote, li, td, th, figcaption, label, strong').forEach(el => {
+      el.appendChild(document.createTextNode('. '));
+    });
+    return (clone.textContent || '').replace(/\s+/g, ' ').replace(/\.\s*\./g, '.').trim();
+  }
+
+  function splitIntoChunks(text, maxLen) {
+    const sentences = text.split(/(?<=[.!?。])\s+/);
+    const chunks = [];
+    let buf = '';
+    for (const s of sentences) {
+      if ((buf + ' ' + s).trim().length > maxLen && buf) {
+        chunks.push(buf.trim());
+        buf = s;
+      } else {
+        buf = (buf + ' ' + s).trim();
+      }
+    }
+    if (buf) chunks.push(buf.trim());
+    return chunks;
+  }
+
+  function speakNextChunk() {
+    if (!isReading || speechQueue.length === 0) {
+      stopReading();
+      return;
+    }
+    const chunk = speechQueue.shift();
+    const utter = new SpeechSynthesisUtterance(chunk);
+    utter.lang = 'vi-VN';
+    utter.rate = 0.95;
+
+    if (!cachedVoices.length) loadVoices();
+    const viVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+    if (viVoice) utter.voice = viVoice;
+
+    utter.onend = () => {
+      if (isReading) speakNextChunk();
+    };
+    utter.onerror = () => stopReading();
+    window.speechSynthesis.speak(utter);
   }
 
   btnReadPage.addEventListener('click', () => {
@@ -1742,24 +1795,17 @@
       return;
     }
     const text = getPageReadableText(pages[current]);
-    if (!text) return;
+    if (!text) {
+      showToast('Không có nội dung chữ để đọc trên trang này.');
+      return;
+    }
 
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'vi-VN';
-    utter.rate = 0.95;
-
-    const voices = window.speechSynthesis.getVoices();
-    const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
-    if (viVoice) utter.voice = viVoice;
-
-    utter.onend = stopReading;
-    utter.onerror = stopReading;
-
+    speechQueue = splitIntoChunks(text, 180);
     isReading = true;
     btnReadPage.textContent = '⏹ Dừng đọc';
     btnReadPage.classList.add('speaking');
-    window.speechSynthesis.speak(utter);
+    speakNextChunk();
   });
 })();
 </script>
